@@ -1,0 +1,33 @@
+# Formats and allowed values spelled out in prose.
+# Same 18 cases, same context; only the tool descriptions differ.
+# Runs on a local model by default (free). For Claude, use:
+#   kind = "anthropic"
+#   model = "claude-haiku-5-5"
+name = "tools-prose"
+dataset = "cases.jsonl"
+
+[provider]
+kind = "openai"
+base_url = "http://localhost:11434/v1"
+api_key_env = "OLLAMA_API_KEY"   # Ollama ignores it; set to any value
+model = "qwen2.5:3b"
+temperature = 0.0
+max_tokens = 200
+
+[run]
+concurrency = 4
+system = """Today is Monday, 2026-12-07. Contacts: Dana Kim <dana@acme.test>, Raj Patel <raj@acme.test>, Mei Chen <mei@acme.test>.
+Pick one tool and reply with a single JSON object {"tool": "<name>", "args": {...}} and nothing else.
+
+Tools:
+- schedule_meeting: schedule a meeting. Args: attendee_email (the contact's email address), start (local time as YYYY-MM-DDTHH:MM, 24-hour), duration_minutes (a whole number of minutes).
+- refund_order: refund an order. Args: order_id (always "ORD-" followed by the five-digit order number), amount_minor (an integer in minor units: cents, so $12.50 is 1250), reason (exactly one of damaged, late, wrong_item, other).
+- create_invoice: invoice a customer. Args: customer_email (the contact's email address), amount_minor (an integer in minor units: cents for USD, EUR and GBP; yen have no minor unit, so ¥500 is 500), currency (ISO 4217 code: USD, EUR, GBP or JPY), due_date (YYYY-MM-DD)."""
+template = "{{input}}"
+
+[[scorers]]
+kind = "json_valid"
+
+[[scorers]]
+name = "call"
+kind = "json_match"

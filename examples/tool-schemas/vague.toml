@@ -1,0 +1,33 @@
+# Untyped: argument names only.
+# Same 18 cases, same context; only the tool descriptions differ.
+# Runs on a local model by default (free). For Claude, use:
+#   kind = "anthropic"
+#   model = "claude-haiku-5-5"
+name = "tools-vague"
+dataset = "cases.jsonl"
+
+[provider]
+kind = "openai"
+base_url = "http://localhost:11434/v1"
+api_key_env = "OLLAMA_API_KEY"   # Ollama ignores it; set to any value
+model = "qwen2.5:3b"
+temperature = 0.0
+max_tokens = 200
+
+[run]
+concurrency = 4
+system = """Today is Monday, 2026-12-07. Contacts: Dana Kim <dana@acme.test>, Raj Patel <raj@acme.test>, Mei Chen <mei@acme.test>.
+Pick one tool and reply with a single JSON object {"tool": "<name>", "args": {...}} and nothing else.
+
+Tools:
+- schedule_meeting: schedule a meeting. Args: attendee_email, start, duration_minutes.
+- refund_order: refund an order. Args: order_id, amount_minor, reason.
+- create_invoice: invoice a customer. Args: customer_email, amount_minor, currency, due_date."""
+template = "{{input}}"
+
+[[scorers]]
+kind = "json_valid"
+
+[[scorers]]
+name = "call"
+kind = "json_match"

@@ -275,11 +275,8 @@ impl Scorer {
                         )
                     }
                     None => {
-                        let ok = is_subset(exp, &parsed);
-                        bool_score(
-                            ok,
-                            (!ok).then(|| "output does not contain expected fields".to_string()),
-                        )
+                        let mismatch = first_mismatch(exp, &parsed, "");
+                        bool_score(mismatch.is_none(), mismatch)
                     }
                 }
             }
@@ -383,12 +380,30 @@ fn lookup<'a>(v: &'a Value, path: &str) -> Option<&'a Value> {
         })
 }
 
-fn is_subset(expected: &Value, actual: &Value) -> bool {
+/// Where `expected` stops being a subset of `actual`, as a readable
+/// message naming the field: `args.start: expected "15:00", got "15:30"`.
+fn first_mismatch(expected: &Value, actual: &Value, at: &str) -> Option<String> {
+    let name = |at: &str| {
+        if at.is_empty() {
+            "output".to_string()
+        } else {
+            at.to_string()
+        }
+    };
     match (expected, actual) {
-        (Value::Object(e), Value::Object(a)) => e
-            .iter()
-            .all(|(k, ev)| a.get(k).map(|av| is_subset(ev, av)).unwrap_or(false)),
-        _ => expected == actual,
+        (Value::Object(e), Value::Object(a)) => e.iter().find_map(|(k, ev)| {
+            let path = if at.is_empty() {
+                k.clone()
+            } else {
+                format!("{at}.{k}")
+            };
+            match a.get(k) {
+                Some(av) => first_mismatch(ev, av, &path),
+                None => Some(format!("{path}: missing (expected {ev})")),
+            }
+        }),
+        _ if expected == actual => None,
+        _ => Some(format!("{}: expected {expected}, got {actual}", name(at))),
     }
 }
 

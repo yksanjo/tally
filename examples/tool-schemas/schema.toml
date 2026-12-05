@@ -1,0 +1,136 @@
+# The same information as prose.toml, as JSON Schema.
+# Same 18 cases, same context; only the tool descriptions differ.
+# Runs on a local model by default (free). For Claude, use:
+#   kind = "anthropic"
+#   model = "claude-haiku-5-5"
+name = "tools-schema"
+dataset = "cases.jsonl"
+
+[provider]
+kind = "openai"
+base_url = "http://localhost:11434/v1"
+api_key_env = "OLLAMA_API_KEY"   # Ollama ignores it; set to any value
+model = "qwen2.5:3b"
+temperature = 0.0
+max_tokens = 200
+
+[run]
+concurrency = 4
+system = """Today is Monday, 2026-12-07. Contacts: Dana Kim <dana@acme.test>, Raj Patel <raj@acme.test>, Mei Chen <mei@acme.test>.
+Pick one tool and reply with a single JSON object {"tool": "<name>", "args": {...}} and nothing else.
+
+Tools, with JSON Schema for args:
+[
+ {
+  "name": "schedule_meeting",
+  "args": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "attendee_email",
+    "start",
+    "duration_minutes"
+   ],
+   "properties": {
+    "attendee_email": {
+     "type": "string",
+     "enum": [
+      "dana@acme.test",
+      "raj@acme.test",
+      "mei@acme.test"
+     ]
+    },
+    "start": {
+     "type": "string",
+     "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}$",
+     "description": "local time, 24-hour"
+    },
+    "duration_minutes": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  }
+ },
+ {
+  "name": "refund_order",
+  "args": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "order_id",
+    "amount_minor",
+    "reason"
+   ],
+   "properties": {
+    "order_id": {
+     "type": "string",
+     "pattern": "^ORD-\\\\d{5}$"
+    },
+    "amount_minor": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "minor units: cents for USD/EUR/GBP; JPY has none"
+    },
+    "reason": {
+     "type": "string",
+     "enum": [
+      "damaged",
+      "late",
+      "wrong_item",
+      "other"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "create_invoice",
+  "args": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "customer_email",
+    "amount_minor",
+    "currency",
+    "due_date"
+   ],
+   "properties": {
+    "customer_email": {
+     "type": "string",
+     "enum": [
+      "dana@acme.test",
+      "raj@acme.test",
+      "mei@acme.test"
+     ]
+    },
+    "amount_minor": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "minor units: cents for USD/EUR/GBP; JPY has none"
+    },
+    "currency": {
+     "type": "string",
+     "enum": [
+      "USD",
+      "EUR",
+      "GBP",
+      "JPY"
+     ]
+    },
+    "due_date": {
+     "type": "string",
+     "format": "date"
+    }
+   }
+  }
+ }
+]"""
+template = "{{input}}"
+
+[[scorers]]
+kind = "json_valid"
+
+[[scorers]]
+name = "call"
+kind = "json_match"
