@@ -28,7 +28,7 @@ tally diff capitals             # compares against the latest run
 An eval suite only helps if people run it on every change. It stops getting run when it costs money every time, or when it gives you one number with no way to see what changed. tally is built around those two problems:
 
 - **Diffs, not just scores.** Every run is saved. `tally diff` lists each regressed and fixed case with before and after outputs and the failing check, so a drop from 87.5% to 75% comes with the case that caused it.
-- **Cached by default.** Completions are stored by a hash of model, parameters and exact messages. Iterating on scorers, thresholds and expected values never calls the model again. Changing the prompt or model re-runs only the cases whose requests changed.
+- **Cached by default.** Completions are stored by a hash of model, parameters and exact messages. Iterating on scorers, thresholds and expected values never calls the model again. Changing the prompt or model re-runs only the cases whose requests changed. Each completion is cached as soon as it arrives, so an interrupted or crashed run resumes where it stopped.
 - **Built for CI.** `--min-pass 0.9` and `diff --fail-on-regression` set the exit code, and `--json` output feeds whatever reports you already have.
 - **Concurrent, with retries.** 16 requests in flight, exponential backoff on 429s and 5xxs, `Retry-After` respected.
 

@@ -311,3 +311,73 @@ fn example_configs_and_datasets_parse() {
         assert!(!cases.is_empty(), "{name}");
     }
 }
+
+/// Answers France and Germany right away; Japan and Australia hang, so the
+/// run can be cut off partway.
+struct HangsOnTwo;
+
+impl Respond for HangsOnTwo {
+    fn respond(&self, req: &Request) -> ResponseTemplate {
+        let prompt = String::from_utf8_lossy(&req.body).to_string();
+        let ok = ResponseTemplate::new(200).set_body_json(json!({
+            "choices": [{"message": {"role": "assistant", "content": answer(&prompt)}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 2}
+        }));
+        if prompt.contains("Japan") || prompt.contains("Australia") {
+            ok.set_delay(std::time::Duration::from_secs(60))
+        } else {
+            ok
+        }
+    }
+}
+
+#[tokio::test]
+async fn interrupted_run_resumes_from_cache() {
+    let server = MockServer::start().await;
+    // The cache key includes base_url, so both runs use the same server.
+    let cfg = config(&server.uri(), "");
+    let cases = parse_cases(CASES).unwrap();
+    let cache_dir = temp_dir("resume");
+    let opts = RunOptions {
+        cache: Some(Cache::new(&cache_dir)),
+        ..Default::default()
+    };
+
+    // First run: two cases finish, then the run is dropped mid-flight,
+    // as if the process were killed.
+    Mock::given(method("POST"))
+        .and(path("/chat/completions"))
+        .respond_with(HangsOnTwo)
+        .mount(&server)
+        .await;
+    let interrupted = tokio::time::timeout(
+        std::time::Duration::from_secs(2),
+        run(&cfg, cases.clone(), opts.clone(), |_| {}),
+    )
+    .await;
+    assert!(interrupted.is_err(), "run should have been cut off");
+
+    // Re-run with a healthy server: only the two unfinished cases are
+    // sent; the finished ones come from the cache.
+    server.reset().await;
+    Mock::given(method("POST"))
+        .and(path("/chat/completions"))
+        .respond_with(Capitals)
+        .mount(&server)
+        .await;
+    let resumed = run(&cfg, cases, opts, |_| {}).await.unwrap();
+    assert_eq!(resumed.summary.cached, 2);
+    let sent: Vec<String> = server
+        .received_requests()
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| String::from_utf8_lossy(&r.body).to_string())
+        .collect();
+    assert_eq!(sent.len(), 2, "only unfinished cases re-sent");
+    assert!(sent
+        .iter()
+        .all(|b| b.contains("Japan") || b.contains("Australia")));
+    assert_eq!(resumed.summary.passed, 3);
+    std::fs::remove_dir_all(cache_dir).ok();
+}
