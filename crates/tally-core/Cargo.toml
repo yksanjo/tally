@@ -1,6 +1,6 @@
 [package]
 name = "tally-core"
-description = "Fast, cached, concurrent LLM evals with deterministic scorers and run diffs"
+description = "LLM evals with run diffs and a completion cache: see what regressed, re-score for free"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

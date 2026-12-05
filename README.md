@@ -1,6 +1,6 @@
 # tally
 
-**Fast, cached, concurrent LLM evals.** Define cases in JSONL and a model in TOML. tally runs every case in parallel, caches every completion, scores outputs with deterministic checks, and diffs runs so you can see exactly what regressed.
+**LLM evals that show you what regressed, and re-runs that cost nothing.** Every completion is cached, every run is saved, and `tally diff` lists each case that broke or got fixed, with the before and after output and the check that failed. Change a scorer, a threshold or an expected answer and the re-run is instant and free. Change the prompt and only the affected cases hit the API.
 
 ```bash
 tally init                      # writes eval.toml + cases.jsonl
@@ -25,12 +25,12 @@ tally diff capitals             # compares against the latest run
 
 ## Why
 
-An eval suite only helps if people run it on every change. It stops getting run when it's slow, costs money every time, or gives you one number with no way to see what changed. tally's defaults deal with all three:
+An eval suite only helps if people run it on every change. It stops getting run when it costs money every time, or when it gives you one number with no way to see what changed. tally is built around those two problems:
 
-- **Concurrent by default.** 16 requests in flight, with retries and exponential backoff on 429s and 5xxs (`Retry-After` respected).
-- **Cached by default.** Completions are stored by a hash of model, parameters and exact messages. If you change a scorer, a threshold or the dataset's expected values, the re-run is instant and free. If you change the prompt or model, only the affected cases are re-run.
-- **Diffs, not just scores.** Every run is saved. `tally diff` lists each regressed and fixed case with before and after outputs and the failing check.
-- **CI-friendly.** `--min-pass 0.9` and `diff --fail-on-regression` set the exit code.
+- **Diffs, not just scores.** Every run is saved. `tally diff` lists each regressed and fixed case with before and after outputs and the failing check, so a drop from 87.5% to 75% comes with the case that caused it.
+- **Cached by default.** Completions are stored by a hash of model, parameters and exact messages. Iterating on scorers, thresholds and expected values never calls the model again. Changing the prompt or model re-runs only the cases whose requests changed.
+- **Built for CI.** `--min-pass 0.9` and `diff --fail-on-regression` set the exit code, and `--json` output feeds whatever reports you already have.
+- **Concurrent, with retries.** 16 requests in flight, exponential backoff on 429s and 5xxs, `Retry-After` respected.
 
 ## Benchmark
 
@@ -38,12 +38,12 @@ An eval suite only helps if people run it on every change. It stops getting run 
 
 | harness | seconds | vs sequential |
 |---|---:|---:|
-| Python loop, sequential | 40.27 | 1.0x |
-| Python ThreadPool, 16 workers | 2.83 | 14.2x |
-| tally, first run (16 concurrent) | 3.03 | 13.3x |
 | tally, re-run after a scorer change (cached) | 0.01 | ~7,700x |
+| tally, first run (16 concurrent) | 3.03 | 13.3x |
+| Python ThreadPool, 16 workers | 2.83 | 14.2x |
+| Python loop, sequential | 40.27 | 1.0x |
 
-On a first run, model latency dominates. tally matches a well-written thread pool there, and the win over the typical sequential script comes from concurrency. The real difference is the second row onward. Iterating on scorers, expected answers and thresholds costs nothing, and the retries, caching, run history and diffs come built in instead of being re-implemented in every eval script.
+The cached re-run is the number that matters day to day: tuning scorers and expected answers is free. On a first run, model latency dominates and tally is on par with a well-written thread pool. It is not faster there. What you get over a hand-rolled script is the caching, retries, run history and diffs without re-implementing them.
 
 ## Providers
 
