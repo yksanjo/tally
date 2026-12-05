@@ -10,7 +10,7 @@ repository = "https://github.com/yksanjo/tally"
 rust-version = "1.80"
 
 [workspace.dependencies]
-tally-core = { path = "crates/tally-core" }
+tally-core = { path = "crates/tally-core", version = "0.1.0" }
 anyhow = "1"
 blake3 = "1"
 clap = { version = "4", features = ["derive", "env"] }
