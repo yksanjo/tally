@@ -1,0 +1,22 @@
+name = "capitals"
+dataset = "cases.jsonl"
+
+[provider]
+kind = "openai"
+model = "gpt-4o-mini"
+temperature = 0.0
+max_tokens = 32
+price_input_per_mtok = 0.15
+price_output_per_mtok = 0.60
+
+[run]
+concurrency = 16
+system = "Answer with just the city name."
+template = "What is the capital of {{input}}?"
+
+[[scorers]]
+kind = "exact"
+
+[[scorers]]
+kind = "length"
+max_words = 3

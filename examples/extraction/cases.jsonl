@@ -1,0 +1,3 @@
+{"id": "acme", "input": "INVOICE #4411 from ACME Corp. Amount due: $1,250.00 USD by March 3.", "expected": {"vendor": "ACME Corp", "total": 1250.0, "currency": "USD"}}
+{"id": "berlin", "input": "Rechnung von Müller GmbH. Gesamtbetrag: 89,90 EUR.", "expected": {"vendor": "Müller GmbH", "total": 89.9, "currency": "EUR"}}
+{"id": "tokyo", "input": "Receipt — Sakura Ramen, Shibuya. Total ¥3,200 (tax incl.)", "expected": {"vendor": "Sakura Ramen", "total": 3200, "currency": "JPY"}}

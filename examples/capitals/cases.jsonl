@@ -1,0 +1,8 @@
+{"id": "france", "input": "France", "expected": "Paris"}
+{"id": "japan", "input": "Japan", "expected": "Tokyo"}
+{"id": "australia", "input": "Australia", "expected": "Canberra"}
+{"id": "canada", "input": "Canada", "expected": "Ottawa"}
+{"id": "brazil", "input": "Brazil", "expected": ["Brasília", "Brasilia"]}
+{"id": "turkey", "input": "Turkey", "expected": "Ankara"}
+{"id": "nigeria", "input": "Nigeria", "expected": "Abuja"}
+{"id": "myanmar", "input": "Myanmar", "expected": ["Naypyidaw", "Nay Pyi Taw", "Naypyitaw"]}

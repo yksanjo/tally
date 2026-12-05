@@ -1,0 +1,28 @@
+# Structured extraction with Claude: is the output valid JSON, and are the
+# fields right?
+name = "invoice-extraction"
+dataset = "cases.jsonl"
+
+[provider]
+kind = "anthropic"
+model = "claude-haiku-4-5"
+max_tokens = 300
+temperature = 0.0
+
+[run]
+concurrency = 8
+system = """Extract the invoice fields as JSON with keys "vendor" (string), \
+"total" (number) and "currency" (ISO code). Reply with JSON only."""
+template = "{{input}}"
+
+[[scorers]]
+kind = "json_valid"
+
+[[scorers]]
+name = "fields"
+kind = "json_match"
+
+[[scorers]]
+name = "no apology"
+kind = "not_contains"
+values = ["sorry", "I cannot"]
