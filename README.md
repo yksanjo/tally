@@ -136,11 +136,18 @@ tally.score("about 3.14", "numeric", expected=3.1, tolerance=0.1)   # use a scor
 
 ## Install
 
+```bash
+pip install tally-evals        # Python package, imported as `tally`
+cargo install tally-evals     # the `tally` CLI
+```
+
+Prebuilt `tally` binaries for Linux, macOS and Windows are attached to each [GitHub release](https://github.com/yksanjo/tally/releases). Wheels are abi3, so one wheel covers Python 3.9+.
+
 From source (needs Rust 1.80+):
 
 ```bash
-cargo install --path crates/tally-cli          # the `tally` CLI
-pip install maturin && maturin develop --release   # Python package `tally` (distribution name tally-evals)
+pip install maturin && maturin develop --release
+cargo install --path crates/tally-cli
 ```
 
 ## Development

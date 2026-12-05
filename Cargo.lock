@@ -1574,19 +1574,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tally-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "indicatif",
- "libc",
- "serde_json",
- "tally-core",
- "tokio",
-]
-
-[[package]]
 name = "tally-core"
 version = "0.1.0"
 dependencies = [
@@ -1601,6 +1588,19 @@ dependencies = [
  "tokio",
  "toml",
  "wiremock",
+]
+
+[[package]]
+name = "tally-evals"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "indicatif",
+ "libc",
+ "serde_json",
+ "tally-core",
+ "tokio",
 ]
 
 [[package]]
