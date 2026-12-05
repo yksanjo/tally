@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "tally-evals"
-description = "Fast, cached, concurrent LLM evals with deterministic scorers and run diffs. Written in Rust."
+description = "LLM evals with run diffs and a completion cache: see what regressed, re-score for free. Written in Rust."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT OR Apache-2.0" }

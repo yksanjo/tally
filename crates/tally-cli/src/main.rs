@@ -12,7 +12,11 @@ use tally_core::runner::{run, RunOptions};
 const DEFAULT_HOME: &str = ".tally";
 
 #[derive(Parser)]
-#[command(name = "tally", version, about = "Fast, cached, concurrent LLM evals")]
+#[command(
+    name = "tally",
+    version,
+    about = "LLM evals with run diffs and a completion cache"
+)]
 struct Cli {
     /// Where runs and the cache live.
     #[arg(long, global = true, default_value = DEFAULT_HOME, env = "TALLY_HOME")]

@@ -1,4 +1,4 @@
-"""Fast, cached, concurrent LLM evals.
+"""LLM evals with run diffs and a completion cache.
 
 >>> import tally
 >>> run = tally.run("eval.toml")
